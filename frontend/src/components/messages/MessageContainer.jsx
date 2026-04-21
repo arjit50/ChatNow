@@ -1,12 +1,25 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useChatContext } from "../../context/ChatContext";
 import MessageInput from "./MessageInput";
 import Messages from "./Messages";
 import { MoveRight } from "lucide-react";
 import { useAuthContext } from "../../context/AuthContext";
+import { useSocketContext } from "../../context/SocketContext";
 
 const MessageContainer = () => {
     const { selectedChat, setSelectedChat } = useChatContext();
+    const { socket } = useSocketContext();
+    const [isTyping, setIsTyping] = useState(false);
+
+    useEffect(() => {
+        socket?.on("typing", () => setIsTyping(true));
+        socket?.on("stop_typing", () => setIsTyping(false));
+
+        return () => {
+            socket?.off("typing");
+            socket?.off("stop_typing");
+        };
+    }, [socket]);
 
     useEffect(() => {
         // cleanup function (unmounts)
@@ -14,15 +27,18 @@ const MessageContainer = () => {
     }, [setSelectedChat]);
 
     return (
-        <div className='md:min-w-[450px] flex flex-col'>
+        <div className='md:min-w-[450px] flex flex-col h-full'>
             {!selectedChat ? (
                 <NoChatSelected />
             ) : (
                 <>
                     {/* Header */}
-                    <div className='bg-slate-500 px-4 py-2 mb-2'>
-                        <span className='label-text'>To:</span>{" "}
-                        <span className='text-gray-900 font-bold'>{selectedChat.chatName || selectedChat.name}</span>
+                    <div className='bg-slate-500 px-4 py-2 mb-2 flex justify-between items-center'>
+                        <div className="flex items-center gap-1">
+                            <span className='label-text text-gray-900'>To:</span>{" "}
+                            <span className='text-gray-900 font-bold'>{selectedChat.chatName || selectedChat.name}</span>
+                        </div>
+                        {isTyping && <div className='text-xs text-white italic animate-pulse'>typing...</div>}
                     </div>
                     <Messages />
                     <MessageInput />

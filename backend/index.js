@@ -57,6 +57,9 @@ io.on("connection", (socket) => {
     });
   });
 
+  socket.on("typing", (room) => socket.in(room).emit("typing"));
+  socket.on("stop_typing", (room) => socket.in(room).emit("stop_typing"));
+
   socket.on("disconnect", () => {
     console.log("user disconnected");
   });
